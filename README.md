@@ -1,35 +1,30 @@
 # REST API .NET 8
 
-API REST desenvolvida em C#, com .NET 8, para exercitar habilidades em desenvolvimento backend e implementação de padrões de projeto.
+API REST desenvolvida em C#, com .NET 8, para exercitar habilidades em desenvolvimento backend e implementação de padrões de projeto, aplicando princípios de Domain-Driven Design.
 
 
-## 🎯 Objetivo
+## 🏗️ Arquitetura
 
-Este projeto foi criado para praticar e demonstrar conhecimentos em:
-- Desenvolvimento de APIs REST com .NET 8
-- Implementação de padrões de arquitetura
-- Autenticação e autorização
-- Persistência de dados com ORM
-- Documentação de APIs
+O projeto está organizado em **5 camadas**, cada uma com responsabilidades bem definidas:
 
-
-## ✨ Funcionalidades
-
-- **Autenticação de Usuários**: Sistema de login com geração de tokens JWT
-- **CRUD de Usuários**: Operações completas de criação, leitura, atualização e exclusão
-- **Proteção de Rotas**: Endpoints protegidos por autenticação JWT
-- **Tratamento Global de Exceções**: Gerenciamento centralizado de erros
-- **Documentação Interativa**: Interface Swagger para testes e exploração da API
+```
+📦 Solução
+├── 📂 Api.WebApi           → Controllers, Middlewares e Inicialização da API
+├── 📂 Api.Application      → DTOs, Exceções e Application Services
+├── 📂 Api.Domain           → Contratos, Entidades, Value Objects e Domain Services
+├── 📂 Api.Infrastructure   → Implementação dos Repositórios, Acesso a Dados e mapeamento de entidades
+└── 📂 Api.IoC              → (Inversion of Control) Configuração de Injeção de Dependências
+```
 
 
 ## 🛠️ Tecnologias Utilizadas
 
-- **.NET 8**: Framework principal
-- **SQL Server**: Banco de dados relacional
-- **NHibernate**: ORM com mapeamento XML
-- **Migrations**: Controle de versão do banco de dados
-- **JWT (JSON Web Tokens)**: Autenticação e autorização
-- **Swagger**: Documentação e interface de testes da API
+| Tecnologia | Versão | Descrição |
+|------------|--------|-----------|
+| **.NET Core** | 8.0 | Framework principal |
+| **NHibernate** | 5.x | ORM para mapeamento objeto-relacional |
+| **SQL Server** | - | Banco de dados relacional |
+| **Swagger/OpenAPI** | - | Documentação interativa da API |
 
 
 ## 📋 Pré-requisitos
@@ -39,135 +34,63 @@ Este projeto foi criado para praticar e demonstrar conhecimentos em:
 - [Git](https://git-scm.com/)
 
 
-## 🚀 Instalação
+## 🚀 Como Executar
 
-1. Clone o repositório:
+1. **Clone o repositório**
 ```bash
-git clone https://github.com/SousaFelipe/dotnet-rest-api.git
-```
-
-2. Navegue até o diretório do projeto:
-```bash
+git clone https://github.com/SousaFelipe/dotnet-rest-api
 cd dotnet-rest-api
 ```
 
-3. Restaure as dependências:
+2. **Restaure as dependências**
 ```bash
 dotnet restore
 ```
 
-4. Compile o projeto:
-```bash
-dotnet build
+3. **Configure a string de conexão do banco de dados**
+> appsettings.json
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=db;User Id=user;Password=yourpass;TrustServerCertificate=True;"
+  }
+}
 ```
 
-5. Execute a aplicação:\
-Obs: será necessário incluir o parâmetro `-- up` apenas na primeira inicialização do projeto.
+4. **Execute o projeto**
+> `-- up` só será necessário na primeira inicialização (serve para rodar as migrations)
 ```bash
-dotnet run --project Api.Domain -- up
+dotnet run --project Api.WebApi -- up
 ```
 
-
-## 💻 Como Usar
-
-1. Após iniciar a aplicação, acesse a documentação Swagger:
+5. **Acesse a documentação Swagger**
 ```
 http://localhost:5035/swagger/index.html
 ```
-
-2. Utilize a interface Swagger para:
-   - Visualizar todos os endpoints disponíveis
-   - Testar as rotas de autenticação
-   - Realizar operações CRUD de usuários
-   - Explorar os modelos de dados
-
-
-## 📐 Arquitetura
-
-O projeto segue uma **Arquitetura em Camadas (N-Layer Architecture)** com separação clara de responsabilidades, organizado em três projetos principais:
-
-
-### Camadas da Aplicação
-
-#### 1. **Api.Domain** (Presentation Layer)
-Camada de apresentação responsável por:
-- Inicialização da aplicação
-- Controllers (endpoints da API)
-- Configurações iniciais da aplicação
-- Comunicação HTTP com os clientes
-
-#### 2. **Api.Service** (Business Logic Layer)
-Camada de lógica de negócio que:
-- Implementa as regras de negócio da aplicação
-- Orquestra a comunicação entre Controllers e Repository
-- Processa e valida dados
-- Toma decisões sobre os processos de negócio
-
-#### 3. **Api.Repository** (Data Access Layer)
-Camada de acesso a dados responsável por:
-- Configurações do NHibernate
-- Manipulação do banco de dados
-- Operações de persistência (CRUD)
-- Comunicação direta com o SQL Server
-
-
-### Fluxo de Dados
-
-```
-                         ┌──────────────────────────┐
-          Cliente HTTP → │   (Domain) Controllers   │
-                         └──────────────────────────┘
-                                     ↓ ↑
-                         ┌──────────────────────────┐
-                         │    (Service) Business    │
-                         └──────────────────────────┘
-                                     ↓ ↑
-                         ┌──────────────────────────┐     ┌──────────────────┐
-                         │ (Repository) Persistence │  →  │     DataBase     │
-                         └──────────────────────────┘     └──────────────────┘
-```
-
-
-### Benefícios desta Arquitetura
-
-- ✅ **Separação de Responsabilidades**: Cada camada possui funções bem definidas
-- ✅ **Manutenibilidade**: Alterações em uma camada não afetam diretamente as outras
-- ✅ **Testabilidade**: Cada camada pode ser testada de forma isolada
-- ✅ **Escalabilidade**: Facilita a evolução e expansão do projeto
-- ✅ **Dependência Unidirecional**: Fluxo claro de dependências entre camadas
-
-Este padrão garante:
-- Respostas de erro consistentes
-- Logging centralizado
-- Melhor manutenibilidade do código
-- Separação de responsabilidades
-
-
-## 📝 Endpoints
-
-- `POST /auth/login` - Autenticação de usuários
-- `POST /users` - Criar novo usuário
-- `GET /users/{id}` - Obter usuário específico (protegido)
-- `GET /users/{page}/{size}` - Listar usuários de forma paginada (protegido)
-- `PUT /users/{id}` - Atualizar usuário (protegido)
-- `DELETE /users/{id}` - Remover usuário (protegido)
 
 
 ## 🔐 Autenticação
 
 A API utiliza **JWT (JSON Web Tokens)** para autenticação:
 
-1. Faça login através do endpoint `/auth/login`
-2. Utilize o token retornado no header `Authorization: Bearer {token}`
+1. Faça login no endpoint `/api/auth/login`
+2. Adicione o token retornado no header `Authorization: Bearer {token}`
 3. Acesse os endpoints protegidos com o token válido
+
+
+## 📝 Endpoints
+
+- `POST /api/auth/login` - Autenticação de usuários
+- `POST /api/users` - Criar novo usuário
+- `GET /api/users/{id}` - Obter usuário específico 🔐
+- `GET /api/users/{page}/{limit}` - Listar usuários de forma paginada 🔐
+- `PUT /api/users/{id}` - Editar informações do usuário 🔐
+- `DELETE /api/users/{id}` - Remover usuário 🔐
 
 
 ## 🤝 Contribuições
 
-Contribuições são bem-vindas! Sinta-se à vontade para:
-- Reportar bugs
-- Sugerir novas funcionalidades
-- Enviar pull requests
+Este é um projeto de estudo pessoal, mas sugestões e feedbacks são sempre bem-vindos!
 
 
 ## 👨‍💻 Autor
@@ -177,8 +100,3 @@ Contribuições são bem-vindas! Sinta-se à vontade para:
 - [Email](mailto:flpssdocarmo@gmail.com)
 - [Linkedin](www.linkedin.com/in/fscarmo)
 - [Instagram](https://www.instagram.com/flpss.carmo/)
-
-
-## 📄 Licença
-
-Este projeto está sob a licença MIT. Consulte o arquivo <a href="https://github.com/SousaFelipe/dotnet-rest-api/blob/master/LICENSE">LICENSE</a> para mais detalhes.
